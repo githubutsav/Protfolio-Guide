@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Strategic Developer Portfolio Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a single-page, vertically scrolling interactive guide called the "Blueprint Builder." This design was chosen over a simple document layout to transform passive reading into an active, exploratory experience. The user journey is organized into logical, thematic sections: an introduction (Why It Matters), an interactive anatomy explorer (Portfolio Anatomy), a deep dive into project case studies (Project Showcase), a comparative tech stack selector (Tech & Design), an audience-tailoring tool (Advanced Strategy), and a final checklist (Common Pitfalls). This task-oriented flow allows users to digest complex information in manageable chunks and interact with the content, making it more engaging and memorable than a static report. Navigation is facilitated by a sticky header, allowing users to jump to any section easily. -->
+    <!-- Visualization & Content Choices: The report's content is presented through a variety of interactive methods to enhance understanding. Report Info: Anatomy of a Portfolio -> Goal: Organize -> Viz/Method: Interactive diagram with clickable sections. -> Interaction: Clicking a section (e.g., 'Projects') reveals a modal with detailed best practices. -> Justification: This visual and tactile approach is more engaging than a simple list and helps users mentally map the structure of a portfolio. -> Library/Method: HTML/CSS/JS. Report Info: Tech Stack Comparison Tables -> Goal: Compare -> Viz/Method: Interactive cards coupled with a Radar Chart. -> Interaction: Selecting a technology (e.g., 'Next.js') updates the radar chart to visually represent its strengths across different criteria (Performance, DX, etc.). -> Justification: This provides a dynamic, at-a-glance comparison that is more powerful than static tables. -> Library/Method: Chart.js. Report Info: Audience Tailoring -> Goal: Compare -> Viz/Method: A tabbed interface. -> Interaction: Toggling between 'Junior vs. Senior' or 'Recruiter vs. Client' dynamically changes the displayed content. -> Justification: This directly compares and contrasts strategies for different audiences in a clear, concise manner. -> Library/Method: HTML/CSS/JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #333;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #c084fc;
+            border-bottom-color: #c084fc;
+        }
+        .section-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .modal-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-button.active {
+            background-color: #c084fc;
+            color: white;
+        }
+        .tab-button {
+            transition: background-color 0.3s, color 0.3s;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <a href="#hero" class="text-xl font-bold text-purple-600">Portfolio Blueprint</a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#anatomy" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent">Anatomy</a>
+                        <a href="#showcase" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent">Showcase</a>
+                        <a href="#tech" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent">Tech</a>
+                        <a href="#strategy" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent">Strategy</a>
+                        <a href="#pitfalls" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent">Pitfalls</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white">
+                        <span class="sr-only">Open main menu</span>
+                        <span class="block h-6 w-6" aria-hidden="true">&#9776;</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#anatomy" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-700">Anatomy</a>
+                <a href="#showcase" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-700">Showcase</a>
+                <a href="#tech" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-700">Tech</a>
+                <a href="#strategy" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-700">Strategy</a>
+                <a href="#pitfalls" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-700">Pitfalls</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="py-20 md:py-32 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-gray-900">Build Your Strategic Developer Portfolio</h1>
+                <p class="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-gray-600">Transform your collection of projects into a powerful career asset. This interactive blueprint deconstructs the art and science of a high-impact portfolio, guiding you from core principles to advanced strategy.</p>
+                <div class="mt-10">
+                    <a href="#anatomy" class="inline-block bg-purple-600 text-white font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-purple-700 transition-transform transform hover:scale-105">Start Building Your Blueprint</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anatomy Section -->
+        <section id="anatomy" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Portfolio Anatomy</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">A great portfolio follows a logical structure. Click on each component below to explore its purpose and best practices.</p>
+                </div>
+                <div class="max-w-4xl mx-auto p-8 section-card">
+                    <div class="space-y-4">
+                        <div id="anatomy-hero" class="anatomy-component p-4 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition">
+                            <h3 class="font-bold text-lg">Introduction (Hero)</h3>
+                            <p class="text-sm text-gray-500">Your first impression. Name, title, and a compelling tagline.</p>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div id="anatomy-about" class="anatomy-component p-4 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition lg:col-span-1">
+                                <h3 class="font-bold text-lg">About Me</h3>
+                                <p class="text-sm text-gray-500">Your story & personality.</p>
+                            </div>
+                            <div id="anatomy-projects" class="anatomy-component p-4 border-2 border-dashed border-purple-400 bg-purple-50 rounded-lg text-center cursor-pointer hover:border-purple-600 lg:col-span-2">
+                                <h3 class="font-bold text-lg text-purple-800">Projects Showcase</h3>
+                                <p class="text-sm text-purple-600">The core evidence of your skills. Quality over quantity.</p>
+                            </div>
+                        </div>
+                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div id="anatomy-skills" class="anatomy-component p-4 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition lg:col-span-2">
+                                <h3 class="font-bold text-lg">Skills</h3>
+                                <p class="text-sm text-gray-500">Curated list of your technical proficiencies.</p>
+                            </div>
+                             <div id="anatomy-contact" class="anatomy-component p-4 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition lg:col-span-1">
+                                <h3 class="font-bold text-lg">Contact</h3>
+                                <p class="text-sm text-gray-500">The call-to-action.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase Section -->
+        <section id="showcase" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">The Project Showcase</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">Your projects are the heart of your portfolio. Frame each one as a compelling case study using the STAR method to demonstrate not just what you built, but why it matters.</p>
+                </div>
+                <div class="max-w-4xl mx-auto section-card p-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3">
+                            <h3 class="font-bold text-xl text-purple-700 mb-4">The STAR Method</h3>
+                            <ul class="space-y-3">
+                                <li><button class="star-button w-full text-left p-3 rounded-lg font-semibold bg-purple-100 text-purple-800" data-content="star-situation">S - Situation</button></li>
+                                <li><button class="star-button w-full text-left p-3 rounded-lg font-semibold hover:bg-purple-100" data-content="star-task">T - Task</button></li>
+                                <li><button class="star-button w-full text-left p-3 rounded-lg font-semibold hover:bg-purple-100" data-content="star-action">A - Action</button></li>
+                                <li><button class="star-button w-full text-left p-3 rounded-lg font-semibold hover:bg-purple-100" data-content="star-result">R - Result</button></li>
+                            </ul>
+                        </div>
+                        <div class="md:w-2/3 bg-gray-50 p-6 rounded-lg border">
+                            <div id="star-content-display">
+                                <!-- Content will be injected here by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech & Design Section -->
+        <section id="tech" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Tech & Design</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">Your portfolio is a project itself. The technology you choose is a "silent" case study of your skills. Compare popular options for building and hosting your site.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="section-card p-6 md:p-8">
+                        <h3 class="font-bold text-xl text-center mb-6">Static Site Generators (SSG)</h3>
+                        <div class="flex justify-center space-x-2 sm:space-x-4 mb-6">
+                            <button class="tech-button p-2 px-4 text-sm sm:text-base rounded-full font-semibold border-2 border-purple-500 bg-purple-500 text-white" data-tech="nextjs">Next.js</button>
+                            <button class="tech-button p-2 px-4 text-sm sm:text-base rounded-full font-semibold border-2 border-gray-300 text-gray-600 hover:border-purple-500 hover:bg-purple-50" data-tech="gatsby">Gatsby</button>
+                            <button class="tech-button p-2 px-4 text-sm sm:text-base rounded-full font-semibold border-2 border-gray-300 text-gray-600 hover:border-purple-500 hover:bg-purple-50" data-tech="hugo">Hugo</button>
+                        </div>
+                        <div id="tech-details" class="text-sm text-gray-700 space-y-2">
+                             <!-- JS will populate this -->
+                        </div>
+                    </div>
+                    <div>
+                        <div class="chart-container">
+                            <canvas id="tech-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advanced Strategy Section -->
+        <section id="strategy" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Advanced Strategy: Audience Tailoring</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">A great portfolio speaks directly to its audience. Learn how to adapt your message for different viewers and career stages.</p>
+                </div>
+                <div class="max-w-4xl mx-auto section-card p-6 md:p-8">
+                    <div class="mb-6">
+                        <div class="flex justify-center bg-gray-100 rounded-full p-1">
+                            <button class="strategy-tab-button w-full py-2 rounded-full text-sm font-semibold active" data-tab-group="audience" data-tab-target="recruiter-client">Recruiter vs. Client</button>
+                            <button class="strategy-tab-button w-full py-2 rounded-full text-sm font-semibold" data-tab-group="audience" data-tab-target="career-arc">Junior vs. Senior</button>
+                        </div>
+                    </div>
+                    <div id="strategy-content">
+                        <!-- JS will populate this -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pitfalls Section -->
+        <section id="pitfalls" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Common Pitfalls to Avoid</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">A checklist of common mistakes that can undermine your portfolio's effectiveness. Avoiding these is as important as implementing best practices.</p>
+                </div>
+                <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="section-card p-6">
+                        <h3 class="font-semibold text-lg mb-3 text-red-600">Content & Strategy Mistakes</h3>
+                        <ul class="space-y-2 text-gray-700">
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Projects without context or a story.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Including weak or unfinished projects.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Generic content not tailored to the audience.</li>
+                        </ul>
+                    </div>
+                    <div class="section-card p-6">
+                        <h3 class="font-semibold text-lg mb-3 text-red-600">Design & UX Mistakes</h3>
+                        <ul class="space-y-2 text-gray-700">
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Overly complicated or distracting design.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Not being mobile-friendly.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Poor visuals or inconsistent layout.</li>
+                        </ul>
+                    </div>
+                    <div class="section-card p-6">
+                        <h3 class="font-semibold text-lg mb-3 text-red-600">Technical & Professional Mistakes</h3>
+                        <ul class="space-y-2 text-gray-700">
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Broken links to demos or code.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> Messy or uncommented code in repositories.</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> No clear way to get in touch (CTA).</li>
+                        </ul>
+                    </div>
+                    <div class="section-card p-6">
+                        <h3 class="font-semibold text-lg mb-3 text-red-600">The Ultimate Mistake</h3>
+                        <ul class="space-y-2 text-gray-700">
+                             <li class="flex items-start"><span class="text-red-500 mr-2">&#10007;</span> An outdated portfolio. Keep it fresh!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white">
+        <div class="container mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Strategic Developer Portfolio Blueprint. An interactive summary.</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="anatomy-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto p-6 transform scale-95">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                <button id="modal-close" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+            </div>
+            <div id="modal-body" class="prose max-w-none">
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const anatomyData = {
+        'anatomy-hero': {
+            title: 'The Hero Section',
+            content: `
+                <p>This is the first thing a visitor sees. You have about 5 seconds to make an impact. It must clearly communicate who you are and what you do.</p>
+                <h4 class="font-semibold mt-4">Key Elements:</h4>
+                <ul>
+                    <li><strong>Name and Professional Title:</strong> Be clear and prominent (e.g., "Jane Doe, Senior Software Engineer").</li>
+                    <li><strong>Compelling Tagline:</strong> A concise summary of your value. Avoid generic phrases; be specific about your passion or specialization.</li>
+                    <li><strong>Professional Photo:</strong> Highly recommended. It humanizes you and builds a connection.</li>
+                    <li><strong>Clear Call-to-Action (CTA):</strong> Guide the user with buttons like "View My Projects" or "Get In Touch".</li>
+                </ul>
+                <h4 class="font-semibold mt-4 text-red-600">Common Pitfall:</h4>
+                <p>Vague taglines like "I build things for the web" fail to differentiate you from the competition.</p>
+            `
+        },
+        'anatomy-about': {
+            title: 'The About Section',
+            content: `
+                <p>While projects show your technical skills, the "About" section provides the human context. It's your chance to tell your professional story and showcase your personality.</p>
+                <h4 class="font-semibold mt-4">What to Include:</h4>
+                <ul>
+                    <li><strong>Your Professional Narrative:</strong> Briefly explain your journey into tech and what drives your passion.</li>
+                    <li><strong>A Touch of Personality:</strong> Mentioning relevant hobbies can make you more relatable, but keep it professional and concise.</li>
+                    <li><strong>Alignment with Career Goals:</strong> Subtly align your story with the type of work and company culture you're seeking.</li>
+                </ul>
+            `
+        },
+        'anatomy-projects': {
+            title: 'The Projects Showcase',
+            content: `
+                <p>This is the most important section of your portfolio. It's the primary evidence of your skills and experience. It's not an archive; it's a curated gallery of your best work.</p>
+                <h4 class="font-semibold mt-4">Best Practices:</h4>
+                <ul>
+                    <li><strong>Quality Over Quantity:</strong> Showcase 3-5 of your best, most relevant projects.</li>
+                    <li><strong>Frame as Case Studies:</strong> Don't just list projects. Tell a story for each one: what was the problem, what was your role, what was the solution, and what was the result?</li>
+                    <li><strong>Provide Verifiable Proof:</strong> For each project, include a link to a live demo and the source code on GitHub.</li>
+                    <li><strong>Use High-Quality Visuals:</strong> Add screenshots, GIFs, or short videos to make your projects more engaging.</li>
+                </ul>
+            `
+        },
+        'anatomy-skills': {
+            title: 'The Skills Section',
+            content: `
+                <p>This section provides a quick, scannable overview of your technical abilities. How you present them is as important as the skills themselves.</p>
+                <h4 class="font-semibold mt-4">How to Present Your Skills:</h4>
+                <ul>
+                    <li><strong>Curate for Relevance:</strong> Don't list every technology you've ever touched. Focus on what you're proficient in and want to use in your next role.</li>
+                    <li><strong>Categorize for Clarity:</strong> Group skills into logical categories like "Languages," "Frameworks & Libraries," "Databases," and "Tools."</li>
+                </ul>
+                <h4 class="font-semibold mt-4 text-red-600">Crucial Pitfall to Avoid:</h4>
+                <p><strong>Never use skill bars or percentage ratings</strong> (e.g., "Python: 90%"). They are subjective, meaningless, and unprofessional. A simple, categorized list is far more effective.</p>
+            `
+        },
+        'anatomy-contact': {
+            title: 'The Contact Section',
+            content: `
+                <p>If a visitor is impressed, make it incredibly easy for them to get in touch. This is where an interested prospect becomes a tangible lead.</p>
+                <h4 class="font-semibold mt-4">Must-Haves:</h4>
+                <ul>
+                    <li><strong>Professional Email Address:</strong> The bare minimum. A contact form is a great alternative to reduce spam.</li>
+                    <li><strong>Links to Professional Profiles:</strong> Links to your GitHub and LinkedIn profiles are non-negotiable.</li>
+                    <li><strong>Downloadable Resume:</strong> A professional courtesy. Provide a link to a polished PDF version of your resume for recruiters.</li>
+                </ul>
+                 <h4 class="font-semibold mt-4 text-red-600">Privacy Tip:</h4>
+                <p>Avoid listing your personal phone number on a public website.</p>
+            `
+        }
+    };
+
+    const modal = document.getElementById('anatomy-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalClose = document.getElementById('modal-close');
+
+    document.querySelectorAll('.anatomy-component').forEach(component => {
+        component.addEventListener('click', () => {
+            const data = anatomyData[component.id];
+            if (data) {
+                modalTitle.textContent = data.title;
+                modalBody.innerHTML = data.content;
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.querySelector('.modal-content').classList.remove('scale-95');
+            }
+        });
+    });
+
+    const closeModal = () => {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        modal.querySelector('.modal-content').classList.add('scale-95');
+    };
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    const starData = {
+        'star-situation': {
+            title: 'Situation: The Problem',
+            content: 'Start by setting the scene. Concisely define the problem your project was designed to solve. This provides the critical "why" behind your work and demonstrates your ability to understand business needs, not just technical tasks.'
+        },
+        'star-task': {
+            title: 'Task: Your Role',
+            content: 'Clearly state your specific responsibilities and contributions to the project. This is especially important for team projects. What was your specific mission? Were you the sole developer, the front-end lead, or responsible for the database architecture?'
+        },
+        'star-action': {
+            title: 'Action: The Process & Solution',
+            content: 'Describe the steps you took to solve the problem. This is where you detail your technical approach. Mention key architectural decisions, significant challenges you overcame, and the technologies you used. This section offers a window into your thought process.'
+        },
+        'star-result': {
+            title: 'Result: The Outcome',
+            content: 'Conclude with the final product and its impact. This is the most powerful part of the story. Use quantifiable metrics whenever possible (e.g., "reduced API response time by 40%," "increased user engagement by 25%"). If you don\'t have hard numbers, describe the qualitative success.'
+        }
+    };
+
+    const starContentDisplay = document.getElementById('star-content-display');
+    const starButtons = document.querySelectorAll('.star-button');
+
+    function updateStarContent(key) {
+        const data = starData[key];
+        starContentDisplay.innerHTML = `
+            <h4 class="font-bold text-lg mb-2">${data.title}</h4>
+            <p class="text-gray-600">${data.content}</p>
+        `;
+        starButtons.forEach(btn => {
+            btn.classList.remove('bg-purple-100', 'text-purple-800');
+            if (btn.dataset.content === key) {
+                btn.classList.add('bg-purple-100', 'text-purple-800');
+            }
+        });
+    }
+
+    starButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            updateStarContent(button.dataset.content);
+        });
+    });
+
+    updateStarContent('star-situation');
+    
+    const techData = {
+        nextjs: {
+            name: 'Next.js',
+            details: '<strong>Best For:</strong> React developers needing flexibility for both static and dynamic content. Offers excellent performance with SSG, SSR, and ISR capabilities.',
+            scores: [5, 5, 4, 5] 
+        },
+        gatsby: {
+            name: 'Gatsby',
+            details: '<strong>Best For:</strong> Content-heavy sites using multiple data sources (CMS, APIs). Features a rich plugin ecosystem and a unified GraphQL data layer.',
+            scores: [4, 5, 4, 5]
+        },
+        hugo: {
+            name: 'Hugo',
+            details: '<strong>Best For:</strong> Performance-critical sites with many pages. Renowned for being the fastest SSG, but its Go-based templating has a steeper learning curve.',
+            scores: [3, 4, 5, 3]
+        }
+    };
+    
+    let techChart;
+    const techDetails = document.getElementById('tech-details');
+    const techButtons = document.querySelectorAll('.tech-button');
+    const ctx = document.getElementById('tech-chart').getContext('2d');
+
+    function updateTechInfo(techKey) {
+        const data = techData[techKey];
+        techDetails.innerHTML = `<p>${data.details}</p>`;
+        
+        techButtons.forEach(btn => {
+            btn.classList.remove('bg-purple-500', 'text-white');
+            btn.classList.add('border-gray-300', 'text-gray-600', 'hover:border-purple-500', 'hover:bg-purple-50');
+            if(btn.dataset.tech === techKey) {
+                btn.classList.add('bg-purple-500', 'text-white');
+                btn.classList.remove('border-gray-300', 'text-gray-600', 'hover:border-purple-500', 'hover:bg-purple-50');
+            }
+        });
+
+        if (techChart) {
+            techChart.data.datasets[0].data = data.scores;
+            techChart.data.datasets[0].label = data.name;
+            techChart.update();
+        } else {
+            techChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Developer Experience', 'Ecosystem', 'Build Speed', 'Page Load'],
+                    datasets: [{
+                        label: data.name,
+                        data: data.scores,
+                        backgroundColor: 'rgba(192, 132, 252, 0.2)',
+                        borderColor: 'rgba(168, 85, 247, 1)',
+                        pointBackgroundColor: 'rgba(168, 85, 247, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(168, 85, 247, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: { font: { size: 12 } },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    techButtons.forEach(button => {
+        button.addEventListener('click', () => updateTechInfo(button.dataset.tech));
+    });
+
+    updateTechInfo('nextjs');
+
+    const strategyData = {
+        'recruiter-client': `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="border-r-0 md:border-r md:pr-6 border-gray-200">
+                    <h4 class="font-bold text-lg mb-2 text-purple-700">For Recruiters (Job Hunting)</h4>
+                    <p class="text-sm text-gray-500 mb-3">Goal: Prove you fit a specific role.</p>
+                    <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li>Use industry-standard technical language.</li>
+                        <li>Showcase projects using their tech stack.</li>
+                        <li>Focus on technical depth and problem-solving.</li>
+                        <li>Make key outcomes scannable and clear.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-2 text-teal-700">For Freelance Clients</h4>
+                    <p class="text-sm text-gray-500 mb-3">Goal: Prove you can solve their business problem.</p>
+                    <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li>Minimize jargon; focus on business benefits.</li>
+                        <li>Frame projects by the business problems they solved.</li>
+                        <li>Emphasize ROI and quantifiable results.</li>
+                        <li>Include testimonials as powerful social proof.</li>
+                    </ul>
+                </div>
+            </div>
+        `,
+        'career-arc': `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="border-r-0 md:border-r md:pr-6 border-gray-200">
+                    <h4 class="font-bold text-lg mb-2 text-purple-700">The Junior Developer</h4>
+                    <p class="text-sm text-gray-500 mb-3">Goal: Prove technical competence and ability to learn.</p>
+                    <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li>Showcase a solid grasp of fundamentals.</li>
+                        <li>Include personal or bootcamp projects.</li>
+                        <li>Tell a compelling story of your passion for tech.</li>
+                        <li>Demonstrate you can complete a project end-to-end.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-2 text-teal-700">The Senior Developer</h4>
+                    <p class="text-sm text-gray-500 mb-3">Goal: Demonstrate strategic impact and leadership.</p>
+                    <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li>Focus on large-scale, real-world projects.</li>
+                        <li>Emphasize business outcomes and metrics.</li>
+                        <li>Highlight leadership and architectural decisions.</li>
+                        <li>Link to talks, articles, or open-source leadership.</li>
+                    </ul>
+                </div>
+            </div>
+        `
+    };
+
+    const strategyContent = document.getElementById('strategy-content');
+    const strategyTabs = document.querySelectorAll('.strategy-tab-button');
+
+    function updateStrategyContent(tabKey) {
+        strategyContent.innerHTML = strategyData[tabKey];
+        strategyTabs.forEach(tab => {
+            tab.classList.remove('active');
+            if (tab.dataset.tabTarget === tabKey) {
+                tab.classList.add('active');
+            }
+        });
+    }
+
+    strategyTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            updateStrategyContent(tab.dataset.tabTarget);
+        });
+    });
+
+    updateStrategyContent('recruiter-client');
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+    
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if(targetElement) {
+                const headerOffset = document.getElementById('header').offsetHeight;
+                const elementPosition = targetElement.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+            if(mobileMenu.classList.contains('hidden') === false){
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    });
+    
+    const sections = document.querySelectorAll('main section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    window.addEventListener('scroll', () => {
+        let current = '';
+        const headerHeight = document.getElementById('header').offsetHeight;
+
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - headerHeight - 20;
+            if (pageYOffset >= sectionTop) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}`) {
+                link.classList.add('active');
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
